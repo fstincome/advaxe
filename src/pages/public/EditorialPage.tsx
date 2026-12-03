@@ -9,6 +9,7 @@ import { sanitizeRichText } from '@/lib/richText';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import ShareRail from '@/components/site/ShareRail';
+import ArticleComments from '@/components/site/ArticleComments';
 
 const labels: Record<string, { eyebrow: string; title: string; intro: string }> = {
   about: { eyebrow: 'Identity & direction', title: 'Engineering resilient systems for real-world impact.', intro: 'Software engineering, open monetary infrastructure and practical education are different expressions of the same commitment: expanding what people and communities can build for themselves.' },
@@ -212,6 +213,7 @@ export function ArticleDetailPage() {
           )}
           <Button variant="outline" asChild><Link to={`/${lang}/ideas`}>Back to publications</Link></Button>
         </div>
+        <ArticleComments articleId={String(item.id)} />
       </div>
     </article>
   );
