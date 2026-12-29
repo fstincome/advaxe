@@ -119,6 +119,8 @@ export type Database = {
       articles: {
         Row: {
           author: string
+          author_image_url: string | null
+          author_url: string | null
           category: string | null
           cover_image_url: string | null
           created_at: string
@@ -138,6 +140,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           author?: string
+          author_image_url?: string | null
+          author_url?: string | null
           category?: string | null
           cover_image_url?: string | null
           created_at?: string
@@ -156,6 +160,8 @@ export type Database = {
         }
         Update: {
           author?: string
+          author_image_url?: string | null
+          author_url?: string | null
           category?: string | null
           cover_image_url?: string | null
           created_at?: string

@@ -64,6 +64,13 @@
       "when": 1796332530455,
       "tag": "0008_fix_comment_insert_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798538585532,
+      "tag": "0009_add_article_author_metadata",
+      "breakpoints": true
     }
   ]
 }

@@ -10,7 +10,7 @@ import MediaPicker from './MediaPicker';
 const client = supabase as any;
 type Row = Record<string, any>;
 
-const TRANSLATED_FIELDS = ['title', 'excerpt', 'content'] as const;
+const TRANSLATED_FIELDS = ['title', 'excerpt', 'content', 'author_role', 'author_bio'] as const;
 const TYPE_LABELS: Record<string, string> = {
   article: 'Article',
   study: 'Study',
@@ -91,6 +91,7 @@ export default function ArticlesManager() {
     if (!row) {
       setEditing({
         id: null, slug: '', publication_type: 'article', category: '', cover_image_url: null, document_url: null,
+        author_image_url: null, author_url: null,
         published_at: new Date().toISOString().slice(0, 10), reading_time: 4, author: 'Advaxe Ndayisenga',
         status: 'draft', featured: false, seo_title: null, seo_description: null,
       });
@@ -128,6 +129,8 @@ export default function ArticlesManager() {
         published_at: editing.published_at || null,
         reading_time: Number(editing.reading_time ?? 4) || 4,
         author: editing.author || 'Advaxe Ndayisenga',
+        author_image_url: editing.author_image_url || null,
+        author_url: editing.author_url || null,
         status: editing.status || 'draft',
         featured: Boolean(editing.featured),
         seo_title: editing.seo_title || null,
@@ -156,6 +159,7 @@ export default function ArticlesManager() {
 
       toast({ title: 'Enregistré', description: 'Publication mise à jour.' });
       await queryClient.invalidateQueries({ queryKey: ['admin', 'articles'] });
+      await queryClient.invalidateQueries({ queryKey: ['articles'] });
       setEditing(null);
     } catch (error: any) {
       toast({ title: 'Erreur', description: error?.message ?? 'Échec de l’enregistrement.', variant: 'destructive' });
@@ -253,6 +257,33 @@ export default function ArticlesManager() {
             </div>
 
             <div className="dashboard-card space-y-3">
+              <h3 className="text-sm font-semibold">Auteur</h3>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Nom</label>
+                <input className={`${shared} mt-1`} value={editing.author ?? ''} onChange={(event) => setField('author', event.target.value)} />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Rôle / fonction ({lang.toUpperCase()})</label>
+                <input className={`${shared} mt-1`} value={translations[lang].author_role ?? ''}
+                  onChange={(event) => setTranslation('author_role', event.target.value)} placeholder="Ex. Founder & CTO" />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Courte biographie ({lang.toUpperCase()})</label>
+                <textarea rows={4} className={`${shared} mt-1`} value={translations[lang].author_bio ?? ''}
+                  onChange={(event) => setTranslation('author_bio', event.target.value)} placeholder="Quelques lignes affichées après l’article" />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Portrait</label>
+                <div className="mt-1"><MediaPicker value={editing.author_image_url} onChange={(url) => setField('author_image_url', url || null)} accept="image/*" /></div>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Lien de profil ou site web</label>
+                <input type="url" className={`${shared} mt-1`} value={editing.author_url ?? ''}
+                  onChange={(event) => setField('author_url', event.target.value)} placeholder="https://…" />
+              </div>
+            </div>
+
+            <div className="dashboard-card space-y-3">
               <h3 className="text-sm font-semibold">Détails</h3>
               <div>
                 <label className="text-xs font-medium text-muted-foreground">Type</label>
@@ -278,10 +309,6 @@ export default function ArticlesManager() {
                     }}
                     className="flex shrink-0 items-center border border-input px-3 hover:bg-secondary"><Plus className="h-4 w-4" /></button>
                 </div>
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Auteur</label>
-                <input className={`${shared} mt-1`} value={editing.author ?? ''} onChange={(event) => setField('author', event.target.value)} />
               </div>
               <div>
                 <label className="text-xs font-medium text-muted-foreground">Slug (URL)</label>

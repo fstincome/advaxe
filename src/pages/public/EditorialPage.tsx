@@ -24,6 +24,13 @@ const labels: Record<string, { eyebrow: string; title: string; intro: string }> 
   readings: { eyebrow: 'Readings', title: 'Documents worth reading.', intro: 'Selected reports, papers and documents available to open and download.' },
 };
 
+const authorLabels: Record<string, { about: string; profile: string }> = {
+  en: { about: 'About the author', profile: 'View profile' },
+  fr: { about: 'À propos de l’auteur', profile: 'Voir le profil' },
+  sw: { about: 'Kuhusu mwandishi', profile: 'Tazama wasifu' },
+  rn: { about: 'Ivyerekeye umuwanditsi', profile: 'Raba urupapuro' },
+};
+
 export const PUBLICATION_TYPES = [
   { key: 'all', label: 'All publications', icon: BookOpen },
   { key: 'article', label: 'Articles', icon: BookOpen },
@@ -187,6 +194,38 @@ export function WorkDetailPage() {
   const category = projectCategories?.find((entry) => entry.slug === project.category)?.name || project.category;
   return <article className="page-section"><div className="site-shell"><header className="page-intro"><p className="eyebrow">{category} · {project.current_status || 'Published'}</p><h1>{project.title}</h1><p>{getLocalizedField(project.description, lang)}</p></header>{project.image_url && <img src={project.image_url} alt={project.title} className="case-image" />}<div className="case-grid"><section><p className="eyebrow">The problem</p><h2>Context and challenge</h2><p>{getLocalizedField(project.problem, lang) || getLocalizedField(project.description, lang)}</p></section><section><p className="eyebrow">The approach</p><h2>Building the system</h2><p>{getLocalizedField(project.approach, lang) || 'Product design, software engineering and practical delivery adapted to the local operating context.'}</p></section><section><p className="eyebrow">Impact</p><h2>What changed</h2><p>{getLocalizedField(project.impact, lang) || 'A focused digital system designed for real users, maintainability and long-term ownership.'}</p></section></div>{project.project_url && <Button asChild><a href={project.project_url} target="_blank" rel="noreferrer">Visit project <ExternalLink /></a></Button>}</div></article>;
 }
+type ArticleAuthorData = {
+  author?: string | null;
+  author_role?: string | null;
+  author_bio?: string | null;
+  author_image_url?: string | null;
+  author_url?: string | null;
+};
+
+function ArticleAuthor({ item, lang }: { item: ArticleAuthorData; lang: string }) {
+  const name = String(item.author ?? '').trim();
+  const role = String(item.author_role ?? '').trim();
+  const bio = String(item.author_bio ?? '').trim();
+  const image = String(item.author_image_url ?? '').trim();
+  const url = String(item.author_url ?? '').trim();
+  if (!name && !role && !bio && !image) return null;
+  const labels = authorLabels[lang] ?? authorLabels.en;
+  return (
+    <section className="mt-10 border-y border-border py-6" aria-label={labels.about}>
+      <p className="eyebrow">{labels.about}</p>
+      <div className="mt-4 flex items-start gap-4">
+        {image && <img src={image} alt={name || labels.about} loading="lazy" className="h-16 w-16 shrink-0 rounded-full border border-border object-cover" />}
+        <div className="min-w-0 space-y-2">
+          {name && <h2 className="text-lg font-semibold">{name}</h2>}
+          {role && <p className="text-sm font-medium text-primary">{role}</p>}
+          {bio && <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">{bio}</p>}
+          {url && <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">{labels.profile}<ExternalLink className="h-3 w-3" /></a>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function ArticleDetailPage() {
   const { slug } = useParams();
   const { lang } = useLanguage();
@@ -207,6 +246,7 @@ export function ArticleDetailPage() {
         {content ? (
           <div className="editorial-copy" dangerouslySetInnerHTML={{ __html: sanitizeRichText(content) }} />
         ) : <div className="editorial-copy"><p>This publication is being prepared.</p></div>}
+        <ArticleAuthor item={item} lang={lang} />
         <div className="flex flex-wrap gap-4 pt-6">
           {item.document_url && (
             <Button asChild><a href={String(item.document_url)} target="_blank" rel="noreferrer">Download the full document <Download /></a></Button>
