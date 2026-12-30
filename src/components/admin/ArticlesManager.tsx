@@ -6,11 +6,13 @@ import { LANGUAGES, Lang } from '@/contexts/LanguageContext';
 import { toast } from '@/hooks/use-toast';
 import RichTextEditor from './RichTextEditor';
 import MediaPicker from './MediaPicker';
+import AuthorProfileEditor from './AuthorProfileEditor';
+import { useArticleAuthor } from '@/hooks/useArticleAuthor';
 
 const client = supabase as any;
 type Row = Record<string, any>;
 
-const TRANSLATED_FIELDS = ['title', 'excerpt', 'content', 'author_role', 'author_bio'] as const;
+const TRANSLATED_FIELDS = ['title', 'excerpt', 'content'] as const;
 const TYPE_LABELS: Record<string, string> = {
   article: 'Article',
   study: 'Study',
@@ -36,6 +38,8 @@ const formatDate = (value: string | null | undefined) => {
 
 export default function ArticlesManager() {
   const queryClient = useQueryClient();
+  const { data: authorData } = useArticleAuthor();
+  const [editingAuthor, setEditingAuthor] = useState(false);
   const [editing, setEditing] = useState<Row | null>(null);
   const [translations, setTranslations] = useState<Record<Lang, Record<string, string>>>(emptyTranslations());
   const [lang, setLang] = useState<Lang>('en');
@@ -129,8 +133,6 @@ export default function ArticlesManager() {
         published_at: editing.published_at || null,
         reading_time: Number(editing.reading_time ?? 4) || 4,
         author: editing.author || 'Advaxe Ndayisenga',
-        author_image_url: editing.author_image_url || null,
-        author_url: editing.author_url || null,
         status: editing.status || 'draft',
         featured: Boolean(editing.featured),
         seo_title: editing.seo_title || null,
@@ -181,6 +183,8 @@ export default function ArticlesManager() {
   };
 
   const shared = 'w-full border border-input bg-background px-3 py-2 text-sm';
+
+  if (editingAuthor) return <AuthorProfileEditor onClose={() => setEditingAuthor(false)} />;
 
   if (editing) {
     const publicUrl = editing.slug && editing.status === 'published' ? `/${lang}/ideas/${editing.slug}` : null;
@@ -258,29 +262,9 @@ export default function ArticlesManager() {
 
             <div className="dashboard-card space-y-3">
               <h3 className="text-sm font-semibold">Auteur</h3>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Nom</label>
-                <input className={`${shared} mt-1`} value={editing.author ?? ''} onChange={(event) => setField('author', event.target.value)} />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Rôle / fonction ({lang.toUpperCase()})</label>
-                <input className={`${shared} mt-1`} value={translations[lang].author_role ?? ''}
-                  onChange={(event) => setTranslation('author_role', event.target.value)} placeholder="Ex. Founder & CTO" />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Courte biographie ({lang.toUpperCase()})</label>
-                <textarea rows={4} className={`${shared} mt-1`} value={translations[lang].author_bio ?? ''}
-                  onChange={(event) => setTranslation('author_bio', event.target.value)} placeholder="Quelques lignes affichées après l’article" />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Portrait</label>
-                <div className="mt-1"><MediaPicker value={editing.author_image_url} onChange={(url) => setField('author_image_url', url || null)} accept="image/*" /></div>
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Lien de profil ou site web</label>
-                <input type="url" className={`${shared} mt-1`} value={editing.author_url ?? ''}
-                  onChange={(event) => setField('author_url', event.target.value)} placeholder="https://…" />
-              </div>
+              <p className="text-sm">{authorData?.profile.name}</p>
+              <p className="text-xs text-muted-foreground">La photo et la biographie sont communes à toutes les publications.</p>
+              <button onClick={() => setEditingAuthor(true)} className="text-sm text-primary hover:underline">Modifier le profil de l’auteur</button>
             </div>
 
             <div className="dashboard-card space-y-3">
@@ -358,9 +342,12 @@ export default function ArticlesManager() {
           <h2 className="text-lg font-semibold">Publications</h2>
           <p className="text-xs text-muted-foreground">{rows.length} publication{rows.length === 1 ? '' : 's'} · {filtered.length} affichée{filtered.length === 1 ? '' : 's'}</p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <button onClick={() => setEditingAuthor(true)} className="border border-border px-3 py-2 text-sm hover:bg-secondary">Profil de l’auteur</button>
         <button onClick={() => openEditor(null)} className="btn-primary flex items-center gap-2 text-sm">
           <Plus className="h-4 w-4" /> Nouvelle publication
         </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -412,7 +399,7 @@ export default function ArticlesManager() {
                       {row.featured && <Star className="h-3 w-3 fill-current text-primary" aria-label="Vedette" />}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">{row.author || '—'}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{authorData?.profile.name || '—'}</td>
                   <td className="px-4 py-3 text-muted-foreground">{formatDate(row.published_at)}</td>
                   <td className="px-4 py-3">
                     <span className={`border px-2 py-0.5 text-xs ${row.status === 'published' ? 'border-primary/40 bg-primary/10 text-primary' : 'border-border bg-muted text-muted-foreground'}`}>

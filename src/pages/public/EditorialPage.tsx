@@ -10,6 +10,8 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import ShareRail from '@/components/site/ShareRail';
 import ArticleComments from '@/components/site/ArticleComments';
+import { useArticleAuthor } from '@/hooks/useArticleAuthor';
+import { DEFAULT_AUTHOR, localizedAuthor } from '@/lib/articleAuthor';
 
 const labels: Record<string, { eyebrow: string; title: string; intro: string }> = {
   about: { eyebrow: 'Identity & direction', title: 'Engineering resilient systems for real-world impact.', intro: 'Software engineering, open monetary infrastructure and practical education are different expressions of the same commitment: expanding what people and communities can build for themselves.' },
@@ -202,7 +204,9 @@ type ArticleAuthorData = {
   author_url?: string | null;
 };
 
-function ArticleAuthor({ item, lang }: { item: ArticleAuthorData; lang: string }) {
+function ArticleAuthor({ lang }: { lang: string }) {
+  const { data } = useArticleAuthor();
+  const item: ArticleAuthorData = localizedAuthor(data?.profile ?? DEFAULT_AUTHOR, lang);
   const name = String(item.author ?? '').trim();
   const role = String(item.author_role ?? '').trim();
   const bio = String(item.author_bio ?? '').trim();
@@ -246,7 +250,7 @@ export function ArticleDetailPage() {
         {content ? (
           <div className="editorial-copy" dangerouslySetInnerHTML={{ __html: sanitizeRichText(content) }} />
         ) : <div className="editorial-copy"><p>This publication is being prepared.</p></div>}
-        <ArticleAuthor item={item} lang={lang} />
+        <ArticleAuthor lang={lang} />
         <div className="flex flex-wrap gap-4 pt-6">
           {item.document_url && (
             <Button asChild><a href={String(item.document_url)} target="_blank" rel="noreferrer">Download the full document <Download /></a></Button>
